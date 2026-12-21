@@ -4,6 +4,7 @@
 import { useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
+import { useMotion } from '@/components/providers/MotionProvider'
 
 const vertexShader = /* glsl */ `
   uniform float uTime;
@@ -33,6 +34,7 @@ const fragmentShader = /* glsl */ `
 export function WavePlane() {
   const mesh = useRef<THREE.Mesh>(null)
   const material = useRef<THREE.ShaderMaterial | null>(null)
+  const { heroProgressRef } = useMotion()
   if (!material.current) {
     material.current = new THREE.ShaderMaterial({
       uniforms: { uTime: { value: 0 } },
@@ -45,9 +47,10 @@ export function WavePlane() {
     })
   }
 
-  useFrame(({ clock }) => {
-    if (material.current) material.current.uniforms.uTime.value = clock.elapsedTime
-    if (mesh.current) mesh.current.rotation.z = Math.sin(clock.elapsedTime * 0.1) * 0.05
+  useFrame(() => {
+    const progress = THREE.MathUtils.clamp(heroProgressRef.current, 0, 1)
+    if (material.current) material.current.uniforms.uTime.value = progress * 8
+    if (mesh.current) mesh.current.rotation.z = progress * 0.05
   })
 
   return (

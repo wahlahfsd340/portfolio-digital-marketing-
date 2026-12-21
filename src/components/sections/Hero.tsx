@@ -2,59 +2,82 @@
 
 import { gsap } from '@/lib/gsap'
 import { ArrowUpRight, ArrowDownRight } from 'lucide-react'
-import { SplitReveal } from '@/components/animations/SplitReveal'
 import { Magnetic } from '@/components/animations/Magnetic'
 import { useMotion } from '@/components/providers/MotionProvider'
 import { useGsapScope } from '@/hooks/useGsap'
 import { brand, heroMetrics } from '@/lib/data'
 
 export function Hero() {
-  const { introDone, reducedMotion, scrollTo } = useMotion()
+  const { heroProgressRef, reducedMotion, scrollTo } = useMotion()
   const scope = useGsapScope<HTMLElement>(
     (root) => {
-      const targets = root.querySelectorAll('[data-hero-fade]')
-      if (!introDone) {
-        gsap.set(targets, { opacity: 0, y: 28 })
-        return
-      }
+      const stages = root.querySelectorAll<HTMLElement>('[data-hero-stage]')
+      gsap.set(stages, { autoAlpha: 0, y: 0 })
       if (reducedMotion) {
-        gsap.set(targets, { opacity: 1, y: 0 })
+        heroProgressRef.current = 1
+        gsap.set(stages[2], { autoAlpha: 1 })
         return
       }
-      gsap.fromTo(targets, { opacity: 0, y: 28 }, { opacity: 1, y: 0, duration: 1, stagger: 0.11, delay: 0.25, ease: 'power3.out' })
 
-      gsap.to(root.querySelector('[data-hero-content]'), {
-        yPercent: 16,
-        opacity: 0.25,
-        ease: 'none',
-        scrollTrigger: { trigger: root, start: 'top top', end: 'bottom top', scrub: true },
+      const showFinalStage = () => {
+        heroProgressRef.current = 1
+        gsap.set(stages[2], { autoAlpha: 1 })
+      }
+
+      const media = gsap.matchMedia()
+      media.add('(min-width: 901px)', () => {
+        gsap.set(stages[0], { autoAlpha: 1 })
+        const timeline = gsap.timeline({
+          scrollTrigger: {
+            trigger: root,
+            start: 'top top',
+            end: '+=150%',
+            pin: true,
+            scrub: 0.65,
+            anticipatePin: 1,
+            invalidateOnRefresh: true,
+            onUpdate: (self) => { heroProgressRef.current = self.progress },
+          },
+        })
+        timeline
+          .set(stages[0], { autoAlpha: 0 }, 0.3)
+          .set(stages[1], { autoAlpha: 1 }, 0.3)
+          .set(stages[1], { autoAlpha: 0 }, 0.66)
+          .set(stages[2], { autoAlpha: 1 }, 0.66)
       })
+      media.add('(max-width: 900px)', showFinalStage)
+      return () => {
+        media.revert()
+        heroProgressRef.current = 0
+      }
     },
-    [introDone, reducedMotion],
+    [heroProgressRef, reducedMotion],
   )
 
   return (
     <section id="home" ref={scope as never} className="hero" aria-label="Hero">
       <div className="grid-lines" aria-hidden="true" />
       <div className="scene-fallback" aria-hidden="true" />
+      <div className="hero-story-stage" aria-hidden="true">
+        <span data-hero-stage>01 / SIGNAL</span>
+        <span data-hero-stage>02 / CONNECTION</span>
+        <span data-hero-stage>03 / GROWTH</span>
+      </div>
 
-      <div className="container container-wide hero-content" data-hero-content>
-        <div className="hero-kicker" data-hero-fade>
+      <div className="container container-wide hero-content">
+        <div className="hero-kicker">
           <span className="pulse" aria-hidden="true" />
           <span className="eyebrow">{brand.role} · Portfolio · {brand.location}</span>
         </div>
 
-        <SplitReveal
-          as="h1"
-          text={'I TURN\nATTENTION INTO\nGROWTH.'}
-          className="display hero-type hero-title"
-          highlight={['ATTENTION', 'GROWTH']}
-          play={introDone}
-          stagger={0.022}
-        />
+        <h1 className="display hero-type hero-title">
+          <span className="hero-line">WE TURN</span>
+          <span className="hero-line">DIGITAL IDEAS</span>
+          <span className="hero-line">INTO GROWTH.</span>
+        </h1>
 
         <div className="hero-sub">
-          <div data-hero-fade>
+          <div>
             <p className="lead max-w-[42ch]">
               {brand.name} — {brand.tagline}. I build practical growth systems for ambitious brands.
             </p>
@@ -82,7 +105,7 @@ export function Hero() {
             </div>
           </div>
 
-          <div className="hero-metrics" data-hero-fade>
+          <div className="hero-metrics">
             {heroMetrics.map((metric) => (
               <div className="hero-metric" key={metric.label}>
                 <strong>{metric.value}</strong>
@@ -93,7 +116,7 @@ export function Hero() {
         </div>
       </div>
 
-      <div className="hero-side" data-hero-fade aria-hidden="true">
+      <div className="hero-side" aria-hidden="true">
         <svg className="circle-text" viewBox="0 0 100 100">
           <defs>
             <path id="hero-circle-path" d="M50,50 m-35,0 a35,35 0 1,1 70,0 a35,35 0 1,1 -70,0" />

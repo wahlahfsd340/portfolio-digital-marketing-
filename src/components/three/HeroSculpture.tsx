@@ -10,21 +10,29 @@ export function HeroSculpture() {
   const inner = useRef<THREE.Mesh>(null)
   const ringA = useRef<THREE.Mesh>(null)
   const ringB = useRef<THREE.Mesh>(null)
-  const { activeSection } = useMotion()
+  const { activeSection, heroProgressRef } = useMotion()
   const base = useMemo(() => new THREE.Vector3(2.35, 0.15, 0), [])
 
-  useFrame(({ pointer, clock }, delta) => {
+  useFrame(({ pointer }, delta) => {
     if (!group.current) return
-    const t = clock.elapsedTime
+    const progress = THREE.MathUtils.clamp(heroProgressRef.current, 0, 1)
     const focus = activeSection === 'home' || activeSection === 'about' ? 0 : 1
     const targetX = base.x + focus * 1.6
     group.current.position.x = THREE.MathUtils.damp(group.current.position.x, targetX, 2.4, delta)
-    group.current.position.y = base.y + Math.sin(t * 0.55) * 0.12
-    group.current.rotation.y = THREE.MathUtils.damp(group.current.rotation.y, pointer.x * 0.45 + t * 0.08, 2.2, delta)
-    group.current.rotation.x = THREE.MathUtils.damp(group.current.rotation.x, -pointer.y * 0.28 + Math.sin(t * 0.4) * 0.06, 2.2, delta)
-    if (inner.current) inner.current.rotation.set(t * 0.24, t * 0.32, 0)
-    if (ringA.current) ringA.current.rotation.set(Math.PI / 2.6 + Math.sin(t * 0.3) * 0.2, t * 0.22, t * 0.14)
-    if (ringB.current) ringB.current.rotation.set(Math.PI / 3, -t * 0.18, t * 0.2)
+    group.current.position.y = base.y - pointer.y * 0.08
+    group.current.scale.setScalar(THREE.MathUtils.damp(group.current.scale.x, THREE.MathUtils.lerp(0.32, 1, progress), 3, delta))
+    group.current.rotation.y = THREE.MathUtils.damp(group.current.rotation.y, pointer.x * 0.2 + progress * Math.PI * 0.45, 2.2, delta)
+    group.current.rotation.x = THREE.MathUtils.damp(group.current.rotation.x, -pointer.y * 0.12, 2.2, delta)
+    const orbitScale = THREE.MathUtils.lerp(0.38, 1, progress)
+    if (inner.current) inner.current.rotation.set(progress * 0.8, progress * 1.2, 0)
+    if (ringA.current) {
+      ringA.current.scale.setScalar(orbitScale)
+      ringA.current.rotation.set(Math.PI / 2.6, progress * 0.3, progress * 0.16)
+    }
+    if (ringB.current) {
+      ringB.current.scale.setScalar(orbitScale)
+      ringB.current.rotation.set(Math.PI / 3, -progress * 0.24, progress * 0.2)
+    }
   })
 
   return (

@@ -4,19 +4,20 @@
 import { useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
+import { useMotion } from '@/components/providers/MotionProvider'
 
 const COUNT = 850
 
 const vertexShader = /* glsl */ `
-  uniform float uTime;
+  uniform float uProgress;
   uniform vec2 uMouse;
   attribute float aScale;
   varying float vAlpha;
   void main() {
     vec3 pos = position;
-    float drift = sin(uTime * 0.35 + pos.x * 1.7) * 0.14;
+    float drift = sin(uProgress * 0.35 + pos.x * 1.7) * 0.14;
     pos.y += drift;
-    pos.x += cos(uTime * 0.28 + pos.z * 1.3) * 0.1;
+    pos.x += cos(uProgress * 0.28 + pos.z * 1.3) * 0.1;
     vec2 toMouse = pos.xy - uMouse * 3.5;
     float influence = 0.35 / (1.0 + dot(toMouse, toMouse));
     pos.xy += normalize(toMouse + 0.0001) * influence;
@@ -60,6 +61,7 @@ function createField() {
 }
 
 export function ParticleField() {
+  const { heroProgressRef } = useMotion()
   const points = useRef<THREE.Points>(null)
   const field = useRef<ReturnType<typeof createField> | null>(null)
   if (!field.current) field.current = createField()
@@ -67,7 +69,7 @@ export function ParticleField() {
   if (!material.current) {
     material.current = new THREE.ShaderMaterial({
       uniforms: {
-        uTime: { value: 0 },
+        uProgress: { value: 0 },
         uMouse: { value: new THREE.Vector2(0, 0) },
         uColor: { value: new THREE.Color('#ff6b2c') },
       },
@@ -79,11 +81,12 @@ export function ParticleField() {
     })
   }
 
-  useFrame(({ pointer, clock }) => {
+  useFrame(({ pointer }) => {
     if (!material.current) return
-    material.current.uniforms.uTime.value = clock.elapsedTime
+    const progress = THREE.MathUtils.clamp(heroProgressRef.current, 0, 1)
+    material.current.uniforms.uProgress.value = progress * 8
     ;(material.current.uniforms.uMouse.value as THREE.Vector2).set(pointer.x, pointer.y)
-    if (points.current) points.current.rotation.z = Math.sin(clock.elapsedTime * 0.06) * 0.04
+    if (points.current) points.current.rotation.z = progress * 0.04
   })
 
   return (

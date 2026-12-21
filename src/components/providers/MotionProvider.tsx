@@ -14,6 +14,7 @@ type MotionContextValue = {
   lockScroll: () => void
   unlockScroll: () => void
   scrollVelocity: React.RefObject<number>
+  heroProgressRef: React.RefObject<number>
 }
 
 const MotionContext = createContext<MotionContextValue | null>(null)
@@ -31,6 +32,7 @@ export function MotionProvider({ children }: { children: React.ReactNode }) {
   const lenisRef = useRef<Lenis | null>(null)
   const lockCount = useRef(0)
   const scrollVelocity = useRef(0)
+  const heroProgress = useRef(0)
   const pointerRaf = useRef(0)
 
   useEffect(() => {
@@ -121,8 +123,8 @@ export function MotionProvider({ children }: { children: React.ReactNode }) {
   )
 
   const value = useMemo<MotionContextValue>(
-    () => ({ reducedMotion, introDone, setIntroDone, activeSection, scrollTo, lockScroll, unlockScroll, scrollVelocity }),
-    [reducedMotion, introDone, activeSection, scrollTo, lockScroll, unlockScroll],
+    () => ({ reducedMotion, introDone, setIntroDone, activeSection, scrollTo, lockScroll, unlockScroll, scrollVelocity, heroProgressRef: heroProgress }),
+    [reducedMotion, introDone, activeSection, scrollTo, lockScroll, unlockScroll, scrollVelocity],
   )
 
   return <MotionContext.Provider value={value}>{children}</MotionContext.Provider>

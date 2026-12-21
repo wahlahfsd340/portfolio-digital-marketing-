@@ -24,8 +24,8 @@ export function FAQ() {
       gsap.to(node, {
         height: index === open ? 'auto' : 0,
         opacity: index === open ? 1 : 0,
-        duration: 0.55,
-        ease: 'power3.inOut',
+        duration: 0.38,
+        ease: 'power2.out',
       })
     })
     first.current = false
