@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1000" viewBox="0 0 1000 1000">
+    <defs>
+    <linearGradient id="bg13" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#101a2e"/><stop offset="1" stop-color="#07101f"/></linearGradient>
+    <radialGradient id="glow13" cx="50%" cy="45%" r="60%"><stop stop-color="#94A3B8" stop-opacity=".38"/><stop offset="1" stop-color="#94A3B8" stop-opacity="0"/></radialGradient>
+    <filter id="grain13"><feTurbulence type="fractalNoise" baseFrequency=".7" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
+  </defs>
+    <rect width="1000" height="1000" fill="url(#bg13)"/>
+    <rect width="1000" height="1000" fill="url(#glow13)"/>
+    <g fill="none" stroke="#94A3B8" stroke-width="1.4" opacity=".6"><path d="M0 0 Q 250 -120 500 0 T 1000 0"/><path d="M0 38 Q 250 -82 500 38 T 1000 38"/><path d="M0 76 Q 250 -44 500 76 T 1000 76"/><path d="M0 114 Q 250 -6 500 114 T 1000 114"/><path d="M0 152 Q 250 32 500 152 T 1000 152"/><path d="M0 190 Q 250 70 500 190 T 1000 190"/><path d="M0 228 Q 250 108 500 228 T 1000 228"/><path d="M0 266 Q 250 146 500 266 T 1000 266"/><path d="M0 304 Q 250 184 500 304 T 1000 304"/><path d="M0 342 Q 250 222 500 342 T 1000 342"/><path d="M0 380 Q 250 260 500 380 T 1000 380"/><path d="M0 418 Q 250 298 500 418 T 1000 418"/><path d="M0 456 Q 250 336 500 456 T 1000 456"/><path d="M0 494 Q 250 374 500 494 T 1000 494"/><path d="M0 532 Q 250 412 500 532 T 1000 532"/><path d="M0 570 Q 250 450 500 570 T 1000 570"/><path d="M0 608 Q 250 488 500 608 T 1000 608"/><path d="M0 646 Q 250 526 500 646 T 1000 646"/><path d="M0 684 Q 250 564 500 684 T 1000 684"/><path d="M0 722 Q 250 602 500 722 T 1000 722"/><path d="M0 760 Q 250 640 500 760 T 1000 760"/><path d="M0 798 Q 250 678 500 798 T 1000 798"/><path d="M0 836 Q 250 716 500 836 T 1000 836"/><path d="M0 874 Q 250 754 500 874 T 1000 874"/><path d="M0 912 Q 250 792 500 912 T 1000 912"/><path d="M0 950 Q 250 830 500 950 T 1000 950"/><path d="M0 988 Q 250 868 500 988 T 1000 988"/><path d="M0 1026 Q 250 906 500 1026 T 1000 1026"/></g>
+    <rect width="1000" height="1000" filter="url(#grain13)" opacity=".08"/>
+    <text x="40" y="960" fill="#f4f7fb" font-family="Arial, sans-serif" font-size="18" letter-spacing="5" opacity=".5">ATTRIBUTION FIELDS · CREATIVE LAB</text>
+  </svg>

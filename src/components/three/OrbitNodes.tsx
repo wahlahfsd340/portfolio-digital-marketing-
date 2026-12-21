@@ -1,0 +1,43 @@
+'use client'
+
+import { useRef } from 'react'
+import { useFrame } from '@react-three/fiber'
+import * as THREE from 'three'
+
+const NODES = 7
+
+export function OrbitNodes() {
+  const group = useRef<THREE.Group>(null)
+  const nodes = useRef<Array<THREE.Mesh | null>>([])
+
+  useFrame(({ clock }) => {
+    const t = clock.elapsedTime
+    if (group.current) group.current.rotation.y = t * 0.045
+    nodes.current.forEach((node, index) => {
+      if (!node) return
+      const angle = (index / NODES) * Math.PI * 2 + t * (0.18 + index * 0.012)
+      node.position.set(Math.cos(angle) * (3.2 + index * 0.16), Math.sin(angle * 1.7) * 1.1, Math.sin(angle) * (2.4 + index * 0.12))
+      const scale = 0.7 + Math.sin(t * 1.6 + index) * 0.18
+      node.scale.setScalar(scale)
+    })
+  })
+
+  return (
+    <group ref={group}>
+      {Array.from({ length: NODES }).map((_, index) => (
+        <mesh key={index} ref={(element) => { nodes.current[index] = element }}>
+          <sphereGeometry args={[index % 3 === 0 ? 0.075 : 0.045, 12, 12]} />
+          <meshBasicMaterial color={index % 2 === 0 ? '#4f8cff' : '#f4f7fb'} toneMapped={false} />
+        </mesh>
+      ))}
+      <mesh rotation={[Math.PI / 2.7, 0, 0]}>
+        <torusGeometry args={[3.4, 0.004, 6, 120]} />
+        <meshBasicMaterial color="#ffffff" transparent opacity={0.12} />
+      </mesh>
+      <mesh rotation={[Math.PI / 2.1, 0.7, 0.4]}>
+        <torusGeometry args={[4.1, 0.003, 6, 120]} />
+        <meshBasicMaterial color="#4f8cff" transparent opacity={0.14} />
+      </mesh>
+    </group>
+  )
+}
